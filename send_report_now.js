@@ -578,7 +578,7 @@ async function buildReport() {
       <!-- Header -->
       <div class="header-content" style="background: linear-gradient(135deg, #0c2340, #1d4ed8); padding: 24px 20px; color: #ffffff;">
         <h1 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em;">IT Trust Solutions</h1>
-        <p style="margin: 4px 0 0 0; opacity: 0.92; font-size: 13px;">Relatório Diário (08:00 e 14:00) • Saúde do Sistema e Propostas</p>
+        <p style="margin: 4px 0 0 0; opacity: 0.92; font-size: 13px;">Relatório Diário (08:00 e 16:00) • Saúde do Sistema e Propostas</p>
         <p style="margin: 6px 0 0 0; opacity: 0.78; font-size: 11.5px;">Verificado em ${generatedAt} (Horário de Brasília)</p>
       </div>
 
@@ -679,7 +679,7 @@ async function buildReport() {
 
         <!-- Rodapé -->
         <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center; line-height: 1.5;">
-          Enviado automaticamente para <strong>${RECIPIENT_EMAIL}</strong> todos os dias às <strong>08:00 AM e 14:00</strong> (Horário de Brasília).<br>
+          Enviado automaticamente para <strong>${RECIPIENT_EMAIL}</strong> todos os dias às <strong>08:00 AM e 16:00</strong> (Horário de Brasília).<br>
           © ${new Date().getFullYear()} IT Trust Solutions.
         </div>
 
