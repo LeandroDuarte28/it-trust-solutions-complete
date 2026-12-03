@@ -1,9 +1,9 @@
-name: Relatório Diário de Status (08:00)
+name: Relatório Diário de Status (09:00 AM BRT)
 
 on:
   schedule:
-    # 08:00 Horário de Brasília (UTC-3) = 11:00 UTC
-    - cron: '0 11 * * *'
+    # 09:00 AM Horário de Brasília (UTC-3) = 12:00 UTC
+    - cron: '0 12 * * *'
   workflow_dispatch: # Permite disparar manualmente pelo painel do GitHub a qualquer momento
 
 jobs:
@@ -21,5 +21,6 @@ jobs:
       - name: Executar envio do relatório diário
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_READ_API_KEY: ${{ secrets.RESEND_READ_API_KEY }}
         run: |
           node send_report_now.js
