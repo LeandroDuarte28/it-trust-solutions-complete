@@ -164,6 +164,38 @@ serve(async () => {
         checkStatusPage("https://www.githubstatus.com/api/v2/status.json", "GitHub (plataforma)"),
       ]);
 
+    // Interesse no Sistema de Gestão (ERP)
+    const { data: erpRowsRaw, error: erpErr } = await supabase
+      .from("interesse_sistema_gestao")
+      .select("protocolo, created_at, empresa, cnpj, contato, email_contato, celular, ramo_atividade, utiliza_sistema, sistema_atual, modulos_interesse, qtd_funcionarios, aceita_comunicacoes, status")
+      .order("created_at", { ascending: false });
+    const erpRows = Array.isArray(erpRowsRaw) ? erpRowsRaw : [];
+    const erpPendentes = erpRows.filter((r: any) => (r.status || "Pendente") === "Pendente");
+    const erpContatados = erpRows.filter((r: any) => r.status && r.status !== "Pendente");
+
+    const erpCardsHtml = erpErr
+      ? `<div style="padding:14px;text-align:center;color:#64748b;font-size:12.5px;background:#f8fafc;border-radius:10px;border:1px dashed #cbd5e1;">Tabela interesse_sistema_gestao ainda não criada no Supabase.</div>`
+      : erpRows.length > 0
+        ? erpRows
+            .map((item: any) => {
+              const modulos = Array.isArray(item.modulos_interesse) ? item.modulos_interesse : [];
+              const sistemaInfo = item.utiliza_sistema ? `Sim (${item.sistema_atual || "não informado"})` : "Não utiliza";
+              return `
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:12px;">
+            <div style="margin-bottom:6px;">
+              <span style="font-weight:700;color:#4f46e5;font-size:12px;background:#eef2ff;padding:3px 8px;border-radius:6px;display:inline-block;margin-right:6px;">#${escapeHtml(item.protocolo || "-")}</span>
+              <span style="background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;display:inline-block;">${escapeHtml(item.ramo_atividade || "Geral")}</span>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:4px;">🏢 ${escapeHtml(item.empresa || "-")}</div>
+            <div style="font-size:12.5px;color:#64748b;margin-bottom:6px;">👤 <strong>${escapeHtml(item.contato || "-")}</strong> • 📱 ${escapeHtml(item.celular || "-")} • 👥 ${escapeHtml(item.qtd_funcionarios ?? "-")} usuário(s)</div>
+            <div style="font-size:12px;color:#475569;margin-bottom:6px;">✉️ ${escapeHtml(item.email_contato || "-")} • <strong>Comunicações:</strong> ${item.aceita_comunicacoes ? "Sim" : "Não"}</div>
+            <div style="font-size:12px;color:#475569;margin-bottom:8px;"><strong>CNPJ:</strong> ${escapeHtml(item.cnpj || "-")} • <strong>Já usa sistema:</strong> ${escapeHtml(sistemaInfo)}</div>
+            <div style="background:#f8fafc;border-left:3px solid #4f46e5;padding:8px 12px;border-radius:4px;font-size:12.5px;color:#334155;">${escapeHtml(modulos.join(" • ") || "-")}</div>
+          </div>`;
+            })
+            .join("")
+        : `<div style="padding:16px;text-align:center;color:#475569;font-size:13px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">Nenhuma empresa registrou interesse no Sistema de Gestão até o momento.</div>`;
+
     // Uso do Supabase via RPC get_system_usage
     const { data: usageRpc } = await supabase.rpc("get_system_usage");
     const dbAvailable = usageRpc && typeof usageRpc.db_size_bytes === "number";
@@ -314,6 +346,20 @@ serve(async () => {
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin-bottom:10px;">ORÇAMENTOS EM ABERTO (${pendentes.length})</div>
       ${listaOrcamentosHtml}
 
+      <div style="border-top:1px solid #e2e8f0;margin:20px 0;"></div>
+      <div style="margin-bottom:12px;"><span style="display:inline-block;font-size:15px;font-weight:800;color:#0c2340;padding-bottom:5px;border-bottom:2px solid #4f46e5;">Interesse no Sistema de Gestão</span></div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:18px;">
+        <tr>
+          <td style="padding:12px;background:#eef2ff;border-radius:8px;text-align:center;border:1px solid #c7d2fe;width:32%;"><div style="font-size:24px;font-weight:800;color:#4338ca;">${erpRows.length}</div><div style="font-size:11px;color:#3730a3;font-weight:700;text-transform:uppercase;margin-top:4px;">Empresas</div></td>
+          <td style="width:2%;"></td>
+          <td style="padding:12px;background:#fff7ed;border-radius:8px;text-align:center;border:1px solid #fed7aa;width:32%;"><div style="font-size:24px;font-weight:800;color:#c2410c;">${erpPendentes.length}</div><div style="font-size:11px;color:#9a3412;font-weight:700;text-transform:uppercase;margin-top:4px;">Pendentes</div></td>
+          <td style="width:2%;"></td>
+          <td style="padding:12px;background:#f0fdf4;border-radius:8px;text-align:center;border:1px solid #bbf7d0;width:32%;"><div style="font-size:24px;font-weight:800;color:#15803d;">${erpContatados.length}</div><div style="font-size:11px;color:#166534;font-weight:700;text-transform:uppercase;margin-top:4px;">Contatadas</div></td>
+        </tr>
+      </table>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin-bottom:10px;">EMPRESAS INTERESSADAS NO SISTEMA (${erpRows.length})</div>
+      ${erpCardsHtml}
+
       <div style="margin-top:24px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;text-align:center;line-height:1.5;">
         Enviado automaticamente para <strong>${RECIPIENT_EMAIL}</strong> todos os dias às <strong>08:00 AM e 16:00</strong> (Horário de Brasília).<br>
         © ${new Date().getFullYear()} IT Trust Solutions.
@@ -333,7 +379,7 @@ serve(async () => {
         body: JSON.stringify({
           from: "IT Trust Monitor <onboarding@resend.dev>",
           to: [RECIPIENT_EMAIL],
-          subject: `[IT Trust Solutions] Relatório Diário • ${pendentes.length} Propostas em Aberto`,
+          subject: `[IT Trust Solutions] Relatório Diário • ${pendentes.length} Propostas | ${erpRows.length} Interesse(s) Gestão`,
           html: emailHtml,
         }),
       });

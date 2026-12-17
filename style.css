@@ -1136,3 +1136,135 @@ select:focus {
     position: relative;
     pointer-events: none;
 }
+
+/*========================================================
+   SISTEMA DE GESTÃO — FORMULÁRIO & CONSISTÊNCIA DE CAMPOS
+  ========================================================*/
+.cta-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.nav-link-erp {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+input[type="number"] {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color var(--transition-fast);
+    background-color: var(--bg-light);
+}
+
+input[type="number"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background-color: var(--white);
+}
+
+.input-error {
+    border-color: var(--danger-color) !important;
+    background-color: #fef2f2 !important;
+}
+
+.field-error {
+    display: block;
+    color: var(--danger-color);
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-top: 5px;
+    min-height: 0;
+}
+
+.label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.label-row label {
+    margin-bottom: 0;
+}
+
+.btn-link-inline {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+}
+
+.btn-link-inline:hover {
+    text-decoration: underline;
+}
+
+.radio-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.radio-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-light);
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--secondary-color);
+    transition: all var(--transition-fast);
+}
+
+.radio-card:hover {
+    border-color: var(--primary-color);
+    background: var(--white);
+}
+
+.radio-card input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.radio-card.selected {
+    border-color: var(--primary-color);
+    background: #eff6ff;
+    color: var(--primary-dark);
+}
+
+.erp-modules-list {
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px 16px;
+    gap: 12px;
+}
+
+.erp-modules-list.input-error {
+    border-color: var(--danger-color);
+    background: #fef2f2;
+}
+
+@media (max-width: 520px) {
+    .radio-group {
+        grid-template-columns: 1fr;
+    }
+}

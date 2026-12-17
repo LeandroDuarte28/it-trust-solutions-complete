@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('progress-bar').style.setProperty('--progress', `${progressPercentage}%`);
 
         // Update Steps display
-        document.querySelectorAll('.step-content').forEach((stepEl, index) => {
+        wizardModal.querySelectorAll('.step-content').forEach((stepEl, index) => {
             if (index + 1 === currentStep) {
                 stepEl.classList.add('active');
             } else {
@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Update Circles
-        document.querySelectorAll('.circle').forEach((circle, index) => {
+        wizardModal.querySelectorAll('.circle').forEach((circle, index) => {
             const stepNum = index + 1;
             circle.classList.remove('active', 'completed');
             if (stepNum === currentStep) {
@@ -339,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Show Success State
-            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            wizardModal.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
             document.getElementById('step-success').classList.add('active');
             document.getElementById('protocol-number').innerText = protocolo;
 
@@ -353,5 +353,437 @@ document.addEventListener('DOMContentLoaded', () => {
             btnSubmit.disabled = false;
         }
     });
+
+    /*================================================================
+      6. FORMULÁRIO DE INTERESSE — SISTEMA DE GESTÃO (ERP)
+    ================================================================*/
+    const erpModal = document.getElementById('erp-modal');
+    const erpForm = document.getElementById('erp-form');
+
+    if (erpModal && erpForm) {
+        const erpTriggers = document.querySelectorAll('[data-open-erp]');
+        const btnCloseErp = document.getElementById('close-erp');
+        const btnFinishErp = document.getElementById('btn-finish-erp');
+        const btnToggleAllModulos = document.getElementById('btn-toggle-all-modulos');
+        const erpRamoSelect = document.getElementById('e_ramo');
+        const groupRamoOutro = document.getElementById('group_e_ramo_outro');
+        const groupSistemaAtual = document.getElementById('group_e_sistema_atual');
+        const radioUtilizaInputs = document.querySelectorAll('input[name="e_utiliza_sistema"]');
+
+        let erpStep = 1;
+        const erpTotalSteps = 3;
+
+        function setFieldError(inputId, errorId, message) {
+            const errEl = document.getElementById(errorId);
+            const inputEl = document.getElementById(inputId);
+            if (errEl) errEl.textContent = message || '';
+            if (inputEl) {
+                if (message) inputEl.classList.add('input-error');
+                else inputEl.classList.remove('input-error');
+            }
+        }
+
+        function clearErpErrors() {
+            erpForm.querySelectorAll('.field-error').forEach(el => { el.textContent = ''; });
+            erpForm.querySelectorAll('.input-error').forEach(el => { el.classList.remove('input-error'); });
+            const errBanner = document.getElementById('erp-error');
+            if (errBanner) errBanner.style.display = 'none';
+        }
+
+        // Validação matemática completa de CNPJ (dígitos verificadores)
+        function isValidCNPJ(cnpjStr) {
+            const digits = String(cnpjStr || '').replace(/\D/g, '');
+            if (digits.length !== 14) return false;
+            if (/^(\d)\1{13}$/.test(digits)) return false;
+
+            const calcDigit = (base, weights) => {
+                let sum = 0;
+                for (let i = 0; i < weights.length; i++) {
+                    sum += parseInt(base[i], 10) * weights[i];
+                }
+                const rem = sum % 11;
+                return rem < 2 ? 0 : 11 - rem;
+            };
+
+            const d1 = calcDigit(digits.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+            const d2 = calcDigit(digits.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+            return d1 === parseInt(digits[12], 10) && d2 === parseInt(digits[13], 10);
+        }
+
+        // Validação de celular brasileiro: DDD válido (11-99) + 9º dígito + sem repetição
+        function isValidBrazilianMobile(phoneStr) {
+            const digits = String(phoneStr || '').replace(/\D/g, '');
+            if (digits.length !== 11) return false;
+            const ddd = parseInt(digits.slice(0, 2), 10);
+            if (ddd < 11 || ddd > 99) return false;
+            if (digits[2] !== '9') return false;
+            if (/^(\d)\1{8}$/.test(digits.slice(2))) return false;
+            return true;
+        }
+
+        function isValidPersonName(nameStr) {
+            const cleaned = nameStr.trim();
+            if (cleaned.length < 3) return false;
+            if (/^\d+$/.test(cleaned)) return false;
+            return /^[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+$/.test(cleaned);
+        }
+
+        function isValidEmail(emailStr) {
+            const cleaned = String(emailStr || '').trim();
+            if (cleaned.length < 5 || cleaned.length > 150) return false;
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned);
+        }
+
+        function resetErpForm() {
+            erpForm.reset();
+            erpStep = 1;
+            clearErpErrors();
+            groupRamoOutro.style.display = 'none';
+            groupSistemaAtual.style.display = 'none';
+            document.querySelectorAll('#group_e_utiliza_sistema .radio-card').forEach(c => c.classList.remove('selected'));
+            if (btnToggleAllModulos) btnToggleAllModulos.textContent = 'Selecionar todos';
+            updateErpWizard();
+        }
+
+        function openErpModal(e) {
+            if (e) e.preventDefault();
+            mobileMenu.classList.remove('is-active');
+            navMenu.classList.remove('active');
+            erpModal.classList.add('active');
+            erpModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeErpModal() {
+            erpModal.classList.remove('active');
+            erpModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = 'auto';
+        }
+
+        erpTriggers.forEach(btn => btn.addEventListener('click', openErpModal));
+        btnCloseErp.addEventListener('click', closeErpModal);
+        erpModal.addEventListener('click', (e) => {
+            if (e.target === erpModal) closeErpModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && erpModal.classList.contains('active')) {
+                closeErpModal();
+            }
+        });
+        btnFinishErp.addEventListener('click', () => {
+            closeErpModal();
+            setTimeout(resetErpForm, 300);
+        });
+
+        // Campos condicionais: Ramo "Outro" e "Já utiliza sistema?"
+        erpRamoSelect.addEventListener('change', () => {
+            const isOutro = erpRamoSelect.value === 'Outro';
+            groupRamoOutro.style.display = isOutro ? 'block' : 'none';
+            setFieldError('e_ramo', 'err_e_ramo', '');
+            if (!isOutro) {
+                document.getElementById('e_ramo_outro').value = '';
+                setFieldError('e_ramo_outro', 'err_e_ramo_outro', '');
+            }
+        });
+
+        radioUtilizaInputs.forEach(radio => {
+            radio.addEventListener('change', () => {
+                document.querySelectorAll('#group_e_utiliza_sistema .radio-card').forEach(card => {
+                    card.classList.toggle('selected', card.contains(radio) && radio.checked);
+                });
+                const usesSystem = radio.value === 'Sim' && radio.checked;
+                groupSistemaAtual.style.display = usesSystem ? 'block' : 'none';
+                setFieldError('group_e_utiliza_sistema', 'err_e_utiliza_sistema', '');
+                if (!usesSystem) {
+                    document.getElementById('e_sistema_atual').value = '';
+                    setFieldError('e_sistema_atual', 'err_e_sistema_atual', '');
+                }
+            });
+        });
+
+        // Selecionar / Desmarcar todos os módulos
+        if (btnToggleAllModulos) {
+            btnToggleAllModulos.addEventListener('click', () => {
+                const boxes = Array.from(document.querySelectorAll('input[name="e_modulos"]'));
+                const allChecked = boxes.every(b => b.checked);
+                boxes.forEach(b => { b.checked = !allChecked; });
+                btnToggleAllModulos.textContent = allChecked ? 'Selecionar todos' : 'Limpar seleção';
+                setFieldError('group_e_modulos', 'err_e_modulos', '');
+            });
+        }
+
+        // Limpar erro inline ao digitar/alterar cada campo
+        ['e_empresa', 'e_cnpj', 'e_contato', 'e_celular', 'e_email', 'e_ramo_outro', 'e_sistema_atual', 'e_funcionarios'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', () => setFieldError(id, `err_${id}`, ''));
+            }
+        });
+        document.querySelectorAll('input[name="e_modulos"]').forEach(cb => {
+            cb.addEventListener('change', () => setFieldError('group_e_modulos', 'err_e_modulos', ''));
+        });
+        document.getElementById('e_confirmo').addEventListener('change', () => {
+            setFieldError('e_confirmo', 'err_e_confirmo', '');
+        });
+
+        // Bloquear entrada de caracteres inválidos em quantidade de funcionários (apenas inteiros positivos)
+        const funcInput = document.getElementById('e_funcionarios');
+        funcInput.addEventListener('keydown', (e) => {
+            if (['e', 'E', '+', '-', '.', ','].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        function validateErpStep(step) {
+            clearErpErrors();
+            let firstInvalid = null;
+            const fail = (inputId, errorId, msg) => {
+                setFieldError(inputId, errorId, msg);
+                if (!firstInvalid) firstInvalid = document.getElementById(inputId);
+            };
+
+            if (step === 1) {
+                const empresa = document.getElementById('e_empresa').value.trim();
+                const cnpj = document.getElementById('e_cnpj').value.trim();
+                const contato = document.getElementById('e_contato').value.trim();
+                const celular = document.getElementById('e_celular').value.trim();
+                const email = document.getElementById('e_email').value.trim();
+
+                if (empresa.length < 2 || /^\d+$/.test(empresa)) {
+                    fail('e_empresa', 'err_e_empresa', 'Informe o nome da empresa (mínimo de 2 caracteres).');
+                }
+                if (!isValidCNPJ(cnpj)) {
+                    fail('e_cnpj', 'err_e_cnpj', 'Informe um CNPJ válido no formato 00.000.000/0000-00.');
+                }
+                if (!isValidPersonName(contato)) {
+                    fail('e_contato', 'err_e_contato', 'Informe um nome de contato válido (mínimo de 3 letras).');
+                }
+                if (!isValidBrazilianMobile(celular)) {
+                    fail('e_celular', 'err_e_celular', 'Informe um WhatsApp válido com DDD e 9º dígito: (00) 90000-0000.');
+                }
+                if (!isValidEmail(email)) {
+                    fail('e_email', 'err_e_email', 'Informe um e-mail de contato válido (ex: gestor@empresa.com.br).');
+                }
+            }
+
+            if (step === 2) {
+                const ramo = erpRamoSelect.value;
+                const ramoOutro = document.getElementById('e_ramo_outro').value.trim();
+                const utilizaRadio = document.querySelector('input[name="e_utiliza_sistema"]:checked');
+                const sistemaAtual = document.getElementById('e_sistema_atual').value.trim();
+                const modulos = document.querySelectorAll('input[name="e_modulos"]:checked');
+                const funcRaw = funcInput.value.trim();
+                const funcNum = Number(funcRaw);
+
+                if (!ramo) {
+                    fail('e_ramo', 'err_e_ramo', 'Selecione o ramo de atividade da empresa.');
+                } else if (ramo === 'Outro' && ramoOutro.length < 3) {
+                    fail('e_ramo_outro', 'err_e_ramo_outro', 'Descreva o ramo de atividade (mínimo de 3 caracteres).');
+                }
+
+                if (!utilizaRadio) {
+                    fail('group_e_utiliza_sistema', 'err_e_utiliza_sistema', 'Informe se a empresa já utiliza algum sistema.');
+                } else if (utilizaRadio.value === 'Sim' && sistemaAtual.length < 2) {
+                    fail('e_sistema_atual', 'err_e_sistema_atual', 'Informe qual sistema é utilizado atualmente.');
+                }
+
+                if (modulos.length === 0) {
+                    fail('group_e_modulos', 'err_e_modulos', 'Selecione pelo menos 1 módulo que deseja controlar.');
+                }
+
+                if (!funcRaw || !Number.isInteger(funcNum) || funcNum < 1 || funcNum > 100000) {
+                    fail('e_funcionarios', 'err_e_funcionarios', 'Informe um número inteiro válido de funcionários (entre 1 e 100.000).');
+                }
+            }
+
+            if (firstInvalid && typeof firstInvalid.focus === 'function') {
+                firstInvalid.focus();
+            }
+            return !firstInvalid;
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getErpFormData() {
+            const ramoSelecionado = erpRamoSelect.value === 'Outro'
+                ? document.getElementById('e_ramo_outro').value.trim()
+                : erpRamoSelect.value;
+            const utilizaRadio = document.querySelector('input[name="e_utiliza_sistema"]:checked');
+            const utilizaSistema = utilizaRadio ? utilizaRadio.value === 'Sim' : false;
+            const sistemaAtual = utilizaSistema ? document.getElementById('e_sistema_atual').value.trim() : null;
+            const modulos = Array.from(document.querySelectorAll('input[name="e_modulos"]:checked')).map(cb => cb.value);
+
+            return {
+                empresa: document.getElementById('e_empresa').value.trim(),
+                cnpj: document.getElementById('e_cnpj').value.trim(),
+                contato: document.getElementById('e_contato').value.trim(),
+                email_contato: document.getElementById('e_email').value.trim().toLowerCase(),
+                celular: document.getElementById('e_celular').value.trim(),
+                ramo_atividade: ramoSelecionado,
+                utiliza_sistema: utilizaSistema,
+                sistema_atual: sistemaAtual,
+                modulos_interesse: modulos,
+                qtd_funcionarios: parseInt(funcInput.value.trim(), 10),
+                aceita_comunicacoes: document.getElementById('e_aceita_comunicacoes').checked
+            };
+        }
+
+        function generateErpSummary() {
+            const summary = document.getElementById('erp-summary-content');
+            const d = getErpFormData();
+            const sistemaLabel = d.utiliza_sistema
+                ? `Sim (${escapeHtmlText(d.sistema_atual)})`
+                : 'Não utiliza sistema atualmente';
+
+            summary.innerHTML = `
+                <div class="summary-item"><strong>Empresa:</strong> ${escapeHtmlText(d.empresa)}</div>
+                <div class="summary-item"><strong>CNPJ:</strong> ${escapeHtmlText(d.cnpj)}</div>
+                <div class="summary-item"><strong>Contato:</strong> ${escapeHtmlText(d.contato)} • <strong>WhatsApp:</strong> ${escapeHtmlText(d.celular)}</div>
+                <div class="summary-item"><strong>E-mail:</strong> ${escapeHtmlText(d.email_contato)}</div>
+                <div class="summary-item"><strong>Ramo de Atividade:</strong> ${escapeHtmlText(d.ramo_atividade)}</div>
+                <div class="summary-item"><strong>Já utiliza sistema:</strong> ${sistemaLabel}</div>
+                <div class="summary-item"><strong>Usuários previstos:</strong> ${d.qtd_funcionarios} funcionário(s)</div>
+                <div class="summary-item"><strong>Módulos de Interesse (${d.modulos_interesse.length}):</strong> ${escapeHtmlText(d.modulos_interesse.join(' • '))}</div>
+            `;
+        }
+
+        function updateErpWizard() {
+            const pct = ((erpStep - 1) / (erpTotalSteps - 1)) * 100;
+            document.getElementById('erp-progress-bar').style.setProperty('--progress', `${pct}%`);
+
+            erpModal.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            const activeStep = document.getElementById(`erp-step-${erpStep}`);
+            if (activeStep) activeStep.classList.add('active');
+
+            erpModal.querySelectorAll('[data-erp-step]').forEach((circle, idx) => {
+                const num = idx + 1;
+                circle.classList.remove('active', 'completed');
+                if (num === erpStep) {
+                    circle.classList.add('active');
+                    circle.innerHTML = num;
+                } else if (num < erpStep) {
+                    circle.classList.add('completed');
+                    circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else {
+                    circle.innerHTML = num;
+                }
+            });
+
+            if (erpStep === 3) {
+                generateErpSummary();
+            }
+        }
+
+        erpModal.querySelectorAll('.erp-btn-next').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (validateErpStep(erpStep)) {
+                    erpStep++;
+                    updateErpWizard();
+                }
+            });
+        });
+
+        erpModal.querySelectorAll('.erp-btn-prev').forEach(btn => {
+            btn.addEventListener('click', () => {
+                erpStep--;
+                updateErpWizard();
+            });
+        });
+
+        erpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!validateErpStep(1)) { erpStep = 1; updateErpWizard(); validateErpStep(1); return; }
+            if (!validateErpStep(2)) { erpStep = 2; updateErpWizard(); validateErpStep(2); return; }
+
+            if (!document.getElementById('e_confirmo').checked) {
+                setFieldError('e_confirmo', 'err_e_confirmo', 'Você precisa confirmar as informações antes de enviar.');
+                return;
+            }
+
+            const errBanner = document.getElementById('erp-error');
+            errBanner.style.display = 'none';
+
+            const btnSubmit = document.getElementById('btn-submit-erp');
+            btnSubmit.classList.add('btn-loading');
+            btnSubmit.disabled = true;
+
+            const now = new Date();
+            const ano = now.getFullYear();
+            const mes = String(now.getMonth() + 1).padStart(2, '0');
+            const randomId = Math.floor(1000 + Math.random() * 9000);
+            const protocolo = `ERP-${ano}${mes}-${randomId}`;
+
+            const payload = {
+                ...getErpFormData(),
+                protocolo
+            };
+
+            try {
+                let resJson = null;
+                const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+                if (isHttp) {
+                    const apiRes = await fetch('/api/erp-interest', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    resJson = await apiRes.json().catch(() => ({}));
+
+                    if (!apiRes.ok) {
+                        throw new Error(resJson.error || `Erro ${apiRes.status}`);
+                    }
+                } else {
+                    const endpoint = `${SUPABASE_URL}/rest/v1/interesse_sistema_gestao?apikey=${SUPABASE_KEY}`;
+                    const res = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=minimal'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) {
+                        const errBody = await res.json().catch(() => ({}));
+                        if (res.status === 404 || errBody.code === 'PGRST205') {
+                            throw new Error('Tabela "interesse_sistema_gestao" ainda não criada no Supabase. Execute a migration SQL 20261217_create_interesse_sistema_gestao.sql.');
+                        }
+                        throw new Error(errBody.message || `Erro ${res.status}`);
+                    }
+                    resJson = { protocolo, emailSent: false };
+                }
+
+                erpModal.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+                document.getElementById('erp-step-success').classList.add('active');
+                document.getElementById('erp-protocol-number').textContent = resJson.protocolo || protocolo;
+
+                const sentEmailEl = document.getElementById('erp-sent-email');
+                if (sentEmailEl) sentEmailEl.textContent = payload.email_contato;
+
+                const noteEl = document.getElementById('erp-success-note');
+                if (noteEl && resJson.emailSent === false && resJson.emailWarning) {
+                    noteEl.innerHTML = `Interesse salvo com sucesso! <strong>Dentro de alguns dias você receberá em ${escapeHtmlText(payload.email_contato)} as informações para acesso ao sistema.</strong>`;
+                    console.warn('Aviso no envio de e-mail ao cliente:', resJson.emailWarning);
+                }
+            } catch (error) {
+                errBanner.style.display = 'block';
+                errBanner.textContent = error.message
+                    ? `Não foi possível registrar o interesse: ${error.message}`
+                    : 'Erro ao registrar interesse. Tente novamente em instantes.';
+            } finally {
+                btnSubmit.classList.remove('btn-loading');
+                btnSubmit.disabled = false;
+            }
+        });
+    }
 
 });

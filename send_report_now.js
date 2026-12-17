@@ -141,6 +141,22 @@ async function checkSupabaseDatabaseAndData() {
   }
 }
 
+async function fetchInteressesSistemaGestao() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/interesse_sistema_gestao?select=*&order=created_at.desc`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      return { available: false, rows: [], status: res.status };
+    }
+    const rows = await res.json();
+    return { available: true, rows: Array.isArray(rows) ? rows : [], status: res.status };
+  } catch {
+    return { available: false, rows: [], status: 0 };
+  }
+}
+
 async function checkSupabaseUsage() {
   // 1. Tenta RPC get_system_usage (habilitada via migration SQL)
   try {
@@ -402,6 +418,7 @@ async function buildReport() {
     siteCheck,
     vercelDeployCheck,
     sbDbResult,
+    erpInteressesResult,
     sbAuthCheck,
     sbPlatformCheck,
     vercelPlatformCheck,
@@ -412,6 +429,7 @@ async function buildReport() {
     checkHttpEndpoint('https://www.ittrust.com.br', 'Site Institucional (Vercel)'),
     checkHttpEndpoint('https://it-trust-solutions-complete.vercel.app', 'Deployment Canônico (Vercel)'),
     checkSupabaseDatabaseAndData(),
+    fetchInteressesSistemaGestao(),
     checkHttpEndpoint(`${SUPABASE_URL}/auth/v1/health`, 'API & Auth (Supabase)', { apikey: SUPABASE_KEY }),
     checkStatusPage('https://status.supabase.com/api/v2/status.json', 'Supabase (plataforma)'),
     checkStatusPage('https://www.vercel-status.com/api/v2/status.json', 'Vercel (plataforma)'),
@@ -513,6 +531,57 @@ async function buildReport() {
         ✓ Nenhum orçamento pendente no momento! Todas as propostas foram respondidas.
       </div>
     `;
+
+  // Dados de Interesse no Sistema de Gestão (ERP)
+  const erpRows = erpInteressesResult.rows;
+  const erpTotal = erpRows.length;
+  const erpPendentes = erpRows.filter(r => (r.status || 'Pendente') === 'Pendente');
+  const erpContatados = erpRows.filter(r => r.status && r.status !== 'Pendente');
+
+  const erpCardsHtml = !erpInteressesResult.available
+    ? `
+      <div style="padding: 14px; text-align: center; color: #64748b; font-size: 12.5px; background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1;">
+        Tabela <strong>interesse_sistema_gestao</strong> aguardando criação no Supabase (execute a migration SQL <code>20261217_create_interesse_sistema_gestao.sql</code>).
+      </div>
+    `
+    : erpRows.length > 0
+      ? erpRows.map(item => {
+          const modulos = Array.isArray(item.modulos_interesse)
+            ? item.modulos_interesse
+            : (item.modulos_interesse ? [String(item.modulos_interesse)] : []);
+          const sistemaInfo = item.utiliza_sistema
+            ? `Sim (${item.sistema_atual || 'não informado'})`
+            : 'Não utiliza';
+          const isPendente = (item.status || 'Pendente') === 'Pendente';
+          return `
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+              <div style="margin-bottom: 8px;">
+                <span style="font-weight: 700; color: #4f46e5; font-size: 12px; background: #eef2ff; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-right: 6px; margin-bottom: 4px;">#${escapeHtml(item.protocolo || '-')}</span>
+                <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; margin-right: 6px; margin-bottom: 4px;">${escapeHtml(item.ramo_atividade || 'Geral')}</span>
+                <span style="background: ${isPendente ? '#fef3c7' : '#dcfce7'}; color: ${isPendente ? '#b45309' : '#15803d'}; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; margin-bottom: 4px;">${escapeHtml((item.status || 'Pendente').toUpperCase())}</span>
+              </div>
+              <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">🏢 ${escapeHtml(item.empresa || 'Empresa não informada')}</div>
+              <div style="font-size: 12.5px; color: #64748b; margin-bottom: 6px;">
+                👤 <strong>${escapeHtml(item.contato || '-')}</strong> &nbsp;•&nbsp; 📱 <a href="tel:${escapeHtml(item.celular || '')}" style="color: #2563eb; text-decoration: none;">${escapeHtml(item.celular || '-')}</a> &nbsp;•&nbsp; 👥 <strong>${escapeHtml(item.qtd_funcionarios ?? '-')}</strong> usuário(s)
+              </div>
+              <div style="font-size: 12px; color: #475569; margin-bottom: 6px;">
+                ✉️ <a href="mailto:${escapeHtml(item.email_contato || '')}" style="color: #2563eb; text-decoration: none;">${escapeHtml(item.email_contato || '-')}</a> &nbsp;•&nbsp; <strong>Aceita comunicações:</strong> ${item.aceita_comunicacoes ? 'Sim' : 'Não'}
+              </div>
+              <div style="font-size: 12px; color: #475569; margin-bottom: 8px;">
+                <strong>CNPJ:</strong> ${escapeHtml(item.cnpj || '-')} &nbsp;•&nbsp; <strong>Já usa sistema:</strong> ${escapeHtml(sistemaInfo)}
+              </div>
+              <div style="background: #f8fafc; border-left: 3px solid #4f46e5; padding: 8px 12px; border-radius: 4px; font-size: 12.5px; color: #334155; line-height: 1.5;">
+                <div style="font-weight: 600; color: #475569; font-size: 11px; text-transform: uppercase; margin-bottom: 3px;">Módulos de Interesse (${modulos.length}):</div>
+                ${escapeHtml(modulos.join(' • ') || '-')}
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `
+        <div style="padding: 16px; text-align: center; color: #475569; font-size: 13px; font-weight: 500; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
+          Nenhuma empresa registrou interesse no Sistema de Gestão até o momento.
+        </div>
+      `;
 
   const generatedAt = formatNowBRT();
   const issuesCount = healthItems.filter(i => i.state === 'error').length;
@@ -673,8 +742,44 @@ async function buildReport() {
         <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 10px;">
           ORÇAMENTOS EM ABERTO (${pendentes.length})
         </div>
-        <div style="margin-bottom: 16px;">
+        <div style="margin-bottom: 22px;">
           ${cardsHtml}
+        </div>
+
+        <!-- Divisória -->
+        <div style="border-top: 1px solid #e2e8f0; margin: 20px 0;"></div>
+
+        <!-- Seção Interesse no Sistema de Gestão (ERP) -->
+        <div style="margin-bottom: 12px;">
+          <span style="display: inline-block; font-size: 15px; font-weight: 800; color: #0c2340; padding-bottom: 5px; border-bottom: 2px solid #4f46e5;">
+            Interesse no Sistema de Gestão
+          </span>
+        </div>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-bottom: 18px;">
+          <tr>
+            <td class="kpi-col" style="padding: 12px; background: #eef2ff; border-radius: 8px; text-align: center; border: 1px solid #c7d2fe; width: 32%;">
+              <div style="font-size: 24px; font-weight: 800; color: #4338ca; line-height: 1.1;">${erpTotal}</div>
+              <div style="font-size: 11px; color: #3730a3; font-weight: 700; text-transform: uppercase; margin-top: 4px;">Empresas</div>
+            </td>
+            <td class="kpi-spacer" style="width: 2%;"></td>
+            <td class="kpi-col" style="padding: 12px; background: #fff7ed; border-radius: 8px; text-align: center; border: 1px solid #fed7aa; width: 32%;">
+              <div style="font-size: 24px; font-weight: 800; color: #c2410c; line-height: 1.1;">${erpPendentes.length}</div>
+              <div style="font-size: 11px; color: #9a3412; font-weight: 700; text-transform: uppercase; margin-top: 4px;">Pendentes</div>
+            </td>
+            <td class="kpi-spacer" style="width: 2%;"></td>
+            <td class="kpi-col" style="padding: 12px; background: #f0fdf4; border-radius: 8px; text-align: center; border: 1px solid #bbf7d0; width: 32%;">
+              <div style="font-size: 24px; font-weight: 800; color: #15803d; line-height: 1.1;">${erpContatados.length}</div>
+              <div style="font-size: 11px; color: #166534; font-weight: 700; text-transform: uppercase; margin-top: 4px;">Contatadas</div>
+            </td>
+          </tr>
+        </table>
+
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 10px;">
+          EMPRESAS INTERESSADAS NO SISTEMA (${erpTotal})
+        </div>
+        <div style="margin-bottom: 16px;">
+          ${erpCardsHtml}
         </div>
 
         <!-- Rodapé -->
@@ -690,9 +795,9 @@ async function buildReport() {
 </html>`;
 
   const subjectPrefix = issuesCount > 0 ? `[ALERTA • ${issuesCount} serviço(s)] ` : '';
-  const subject = `${subjectPrefix}[IT Trust Solutions] Relatório Diário • ${pendentes.length} Propostas em Aberto`;
+  const subject = `${subjectPrefix}[IT Trust Solutions] Relatório Diário • ${pendentes.length} Propostas | ${erpTotal} Interesse(s) Gestão`;
 
-  return { html, subject, healthItems, pendentesCount: pendentes.length };
+  return { html, subject, healthItems, pendentesCount: pendentes.length, erpTotal };
 }
 
 async function sendEmail() {

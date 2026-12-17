@@ -50,6 +50,7 @@
                 <li><a href="#empresa" class="nav-link">Empresa</a></li>
                 <li><a href="#sobre" class="nav-link">Quem Somos</a></li>
                 <li><a href="#solucoes" class="nav-link">Soluções</a></li>
+                <li><a href="#sistema-gestao" class="nav-link nav-link-erp" data-open-erp>Sistema de Gestão</a></li>
                 <li><a href="#contato" class="nav-link btn-outline">Contato</a></li>
             </ul>
         </div>
@@ -64,6 +65,7 @@
                 e sob medida para o seu negócio.</p>
             <div class="hero-buttons fade-in-up delay-2">
                 <a href="#solucoes" class="btn btn-primary">Nossas Soluções</a>
+                <button type="button" class="btn btn-secondary" data-open-erp><i class="fa-solid fa-layer-group"></i> Sistema de Gestão</button>
                 <a href="#contato" class="btn btn-secondary">Fale Conosco</a>
             </div>
         </div>
@@ -248,8 +250,11 @@
             <div class="text-center mt-5">
                 <div class="cta-box">
                     <h3>Pronto para transformar sua empresa?</h3>
-                    <p>Faça um tour detalhado em poucos passos, para sua transformação</p>
-                    <button class="btn btn-primary btn-large mt-3" id="btn-open-wizard">Avaliar Transformação</button>
+                    <p>Faça um tour detalhado em poucos passos ou demonstre interesse no Sistema de Gestão da IT Trust</p>
+                    <div class="cta-actions">
+                        <button type="button" class="btn btn-primary btn-large mt-3" id="btn-open-wizard">Avaliar Transformação</button>
+                        <button type="button" class="btn btn-secondary btn-large mt-3" id="btn-open-erp" data-open-erp><i class="fa-solid fa-layer-group"></i> Interesse no Sistema de Gestão</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -320,7 +325,7 @@
                             <input type="email" id="c_email" required placeholder="seu@email.com">
                         </div>
                         <div class="form-group">
-                            <label for="c_telefone">Telefone</label>
+                            <label for="c_telefone">WhatsApp</label>
                             <input type="text" id="c_telefone" required placeholder="(11) 99999-9999"
                                 class="phone-mask">
                         </div>
@@ -352,6 +357,7 @@
                     <li><a href="#empresa">Empresa</a></li>
                     <li><a href="#sobre">Quem Somos</a></li>
                     <li><a href="#solucoes">Soluções</a></li>
+                    <li><a href="#sistema-gestao" data-open-erp>Sistema de Gestão</a></li>
                     <li><a href="#contato">Contato</a></li>
                 </ul>
             </div>
@@ -543,8 +549,250 @@
         </div>
     </div>
 
+    <!-- MODAL INTERESSE NO SISTEMA DE GESTÃO -->
+    <div class="modal-overlay" id="erp-modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="erp-modal-title">
+            <div class="modal-header">
+                <h2 id="erp-modal-title">Sistema de Gestão IT Trust</h2>
+                <button type="button" class="close-btn" id="close-erp" aria-label="Fechar formulário">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="wizard-container">
+                <!-- Progress Bar (3 Etapas) -->
+                <div class="progress-container">
+                    <div class="progress-bar" id="erp-progress-bar"></div>
+                    <div class="step-circles">
+                        <div class="circle active" data-erp-step="1">1</div>
+                        <div class="circle" data-erp-step="2">2</div>
+                        <div class="circle" data-erp-step="3">3</div>
+                    </div>
+                </div>
+
+                <form id="erp-form" novalidate>
+                    <!-- ETAPA 1: Dados da Empresa -->
+                    <div class="step-content active" id="erp-step-1">
+                        <h3>1. Dados da Empresa</h3>
+                        <div class="form-group">
+                            <label for="e_empresa">Nome da Empresa <span class="required">*</span></label>
+                            <input type="text" id="e_empresa" required maxlength="120"
+                                placeholder="Razão Social ou Nome Fantasia">
+                            <small class="field-error" id="err_e_empresa"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="e_cnpj">CNPJ <span class="required">*</span></label>
+                            <input type="text" id="e_cnpj" class="cnpj-mask" required maxlength="18"
+                                inputmode="numeric" placeholder="00.000.000/0000-00">
+                            <small class="field-error" id="err_e_cnpj"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="e_contato">Nome do Contato <span class="required">*</span></label>
+                            <input type="text" id="e_contato" required maxlength="100"
+                                placeholder="Pessoa responsável">
+                            <small class="field-error" id="err_e_contato"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="e_celular">WhatsApp <span class="required">*</span></label>
+                            <input type="text" id="e_celular" class="phone-mask" required maxlength="15"
+                                inputmode="tel" placeholder="(00) 00000-0000">
+                            <small class="field-error" id="err_e_celular"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="e_email">E-mail de Contato <span class="required">*</span></label>
+                            <input type="email" id="e_email" required maxlength="150"
+                                placeholder="gestor@suaempresa.com.br">
+                            <small class="field-error" id="err_e_email"></small>
+                        </div>
+
+                        <div class="wizard-actions">
+                            <div></div>
+                            <button type="button" class="btn btn-primary erp-btn-next">Avançar <i
+                                    class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- ETAPA 2: Perfil, Módulos e Usuários -->
+                    <div class="step-content" id="erp-step-2">
+                        <h3>2. Perfil e Módulos de Interesse</h3>
+
+                        <div class="form-group">
+                            <label for="e_ramo">Informe qual o seu ramo de atividade <span class="required">*</span></label>
+                            <select id="e_ramo" required>
+                                <option value="">Selecione o ramo de atividade</option>
+                                <option value="Comércio / Varejo">Comércio / Varejo</option>
+                                <option value="Prestação de Serviços">Prestação de Serviços</option>
+                                <option value="Indústria / Manufatura">Indústria / Manufatura</option>
+                                <option value="Oficina / Assistência Técnica">Oficina / Assistência Técnica</option>
+                                <option value="Saúde / Clínicas">Saúde / Clínicas</option>
+                                <option value="Alimentação / Restaurantes">Alimentação / Restaurantes</option>
+                                <option value="Logística / Transportes">Logística / Transportes</option>
+                                <option value="Construção / Engenharia">Construção / Engenharia</option>
+                                <option value="Educação">Educação</option>
+                                <option value="Tecnologia">Tecnologia</option>
+                                <option value="Agronegócio">Agronegócio</option>
+                                <option value="Financeiro / Contábil">Financeiro / Contábil</option>
+                                <option value="Outro">Outro (especificar)</option>
+                            </select>
+                            <small class="field-error" id="err_e_ramo"></small>
+                        </div>
+
+                        <div class="form-group" id="group_e_ramo_outro" style="display: none;">
+                            <label for="e_ramo_outro">Especifique o ramo de atividade <span class="required">*</span></label>
+                            <input type="text" id="e_ramo_outro" maxlength="100"
+                                placeholder="Ex: Distribuidora de autopeças, estética, etc.">
+                            <small class="field-error" id="err_e_ramo_outro"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Já utiliza algum sistema? <span class="required">*</span></label>
+                            <div class="radio-group" id="group_e_utiliza_sistema">
+                                <label class="radio-card">
+                                    <input type="radio" name="e_utiliza_sistema" value="Sim">
+                                    <span>Sim, já utilizo</span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="e_utiliza_sistema" value="Não">
+                                    <span>Não utilizo sistema</span>
+                                </label>
+                            </div>
+                            <small class="field-error" id="err_e_utiliza_sistema"></small>
+                        </div>
+
+                        <div class="form-group" id="group_e_sistema_atual" style="display: none;">
+                            <label for="e_sistema_atual">Qual sistema utiliza atualmente? <span class="required">*</span></label>
+                            <input type="text" id="e_sistema_atual" maxlength="100"
+                                placeholder="Ex: Bling, Omie, TOTVS, Planilhas Excel, etc.">
+                            <small class="field-error" id="err_e_sistema_atual"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label>Quais módulos tem interesse em controlar? <span class="required">*</span></label>
+                                <button type="button" class="btn-link-inline" id="btn-toggle-all-modulos">Selecionar todos</button>
+                            </div>
+                            <div class="checkbox-list erp-modules-list" id="group_e_modulos">
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="e_modulos" value="Estoque">
+                                    <span class="checkmark"></span>
+                                    Estoque
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="e_modulos"
+                                        value="Serviços (Ordem de serviços que foram prestados aos clientes)">
+                                    <span class="checkmark"></span>
+                                    Serviços (Ordem de serviços que foram prestados aos clientes)
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="e_modulos" value="Vendas no balcão">
+                                    <span class="checkmark"></span>
+                                    Vendas no balcão
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="e_modulos" value="Orçamentos, Pedidos, etc.">
+                                    <span class="checkmark"></span>
+                                    Orçamentos, Pedidos, etc.
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="e_modulos" value="Faturamento">
+                                    <span class="checkmark"></span>
+                                    Faturamento
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="e_modulos"
+                                        value="Financeiro (Contas a pagar, receber, fluxo de caixa)">
+                                    <span class="checkmark"></span>
+                                    Financeiro (Contas a pagar, receber, fluxo de caixa)
+                                </label>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" name="e_modulos"
+                                        value="Cadastros (cliente, produtos, etc.)">
+                                    <span class="checkmark"></span>
+                                    Cadastros (cliente, produtos, etc.)
+                                </label>
+                            </div>
+                            <small class="field-error" id="err_e_modulos"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="e_funcionarios">Quantos funcionários utilizarão o sistema? <span class="required">*</span></label>
+                            <input type="number" id="e_funcionarios" required min="1" max="100000" step="1"
+                                inputmode="numeric" placeholder="Ex: 10">
+                            <small class="field-error" id="err_e_funcionarios"></small>
+                        </div>
+
+                        <div class="wizard-actions">
+                            <button type="button" class="btn btn-outline erp-btn-prev"><i
+                                    class="fa-solid fa-arrow-left"></i> Voltar</button>
+                            <button type="button" class="btn btn-primary erp-btn-next">Avançar <i
+                                    class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- ETAPA 3: Revisão e Confirmação -->
+                    <div class="step-content" id="erp-step-3">
+                        <h3>3. Revisão e Envio do Interesse</h3>
+
+                        <div class="wizard-summary">
+                            <h4>Resumo das Informações</h4>
+                            <div id="erp-summary-content" class="summary-box">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-group checkbox-group mt-3">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="e_aceita_comunicacoes">
+                                <span class="checkmark"></span>
+                                Aceito receber comunicações, novidades e conteúdos da IT Trust Solutions
+                            </label>
+                        </div>
+
+                        <div class="form-group checkbox-group mt-2">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="e_confirmo" required>
+                                <span class="checkmark"></span>
+                                Li e confirmo todas as informações acima <span class="required">*</span>
+                            </label>
+                            <small class="field-error" id="err_e_confirmo"></small>
+                        </div>
+
+                        <div id="erp-error" class="text-danger mb-2" style="display: none;"></div>
+
+                        <div class="wizard-actions">
+                            <button type="button" class="btn btn-outline erp-btn-prev"><i
+                                    class="fa-solid fa-arrow-left"></i> Voltar</button>
+                            <button type="submit" class="btn btn-success" id="btn-submit-erp">Registrar Interesse <i
+                                    class="fa-solid fa-check"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- SUCESSO -->
+                    <div class="step-content text-center py-5" id="erp-step-success">
+                        <div class="success-icon mb-3">
+                            <i class="fa-regular fa-circle-check"
+                                style="font-size: 4rem; color: var(--success-color);"></i>
+                        </div>
+                        <h3>Interesse Registrado com Sucesso!</h3>
+                        <p>Recebemos os dados da sua empresa para o Sistema de Gestão IT Trust. Seu protocolo é:</p>
+                        <div class="protocol-box my-3"
+                            style="font-size: 1.5rem; font-weight: bold; background: var(--bg-light); padding: 1rem; border-radius: 8px;">
+                            <strong id="erp-protocol-number">---</strong>
+                        </div>
+                        <p id="erp-success-note">Enviamos um e-mail de confirmação para <strong id="erp-sent-email">seu e-mail</strong>. Dentro de alguns dias você receberá as informações para acesso ao sistema.</p>
+                        <button type="button" class="btn btn-primary mt-4" id="btn-finish-erp">Fechar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
-    <script src="app.js?v=20261023_0905"></script>
+    <script src="app.js?v=20261217_erp"></script>
 </body>
 
 </html>

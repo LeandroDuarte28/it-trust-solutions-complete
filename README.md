@@ -1,249 +1,171 @@
-# IT Trust Solutions — Documentação Geral do Projeto
+# IT Trust Solutions
 
-> [!NOTE]
-> Este documento consolida todo o desenvolvimento, configuração de infraestrutura, arquitetura técnica, credenciais públicas, histórico de incidentes e rotinas de operação do portal da **IT Trust Solutions**.
+Portal institucional corporativo e sistema automatizado de captação de propostas e monitoramento de infraestrutura da **IT Trust Solutions** — consultoria estratégica de tecnologia especializada em engenharia de software, aplicativos mobile, RPA/automação, Cloud e Inteligência Artificial.
 
----
-
-## 1. Identificação do Projeto
-
-| Atributo | Descrição |
-| :--- | :--- |
-| **Empresa** | **IT Trust Solutions** |
-| **Segmento** | Consultoria Estratégica de Tecnologia, Desenvolvimento de Software, Cloud & Inteligência Artificial |
-| **Objetivo do Site** | Portal institucional corporativo de alta conversão para captação de clientes B2B, apresentação de serviços, equipe técnica especializada e assistente guiado de propostas (Wizard) com persistência em banco e protocolos rastreáveis |
-| **Público-Alvo** | Diretores de TI (CTOs/CIOs), gestores de inovação e empresas em busca de transformação digital, automação inteligente e modernização em nuvem |
+- **Site em Produção:** [https://www.ittrust.com.br](https://www.ittrust.com.br)
+- **URL Canônica (Vercel):** [https://it-trust-solutions-complete.vercel.app](https://it-trust-solutions-complete.vercel.app)
+- **Repositório:** [https://github.com/LeandroDuarte28/it-trust-solutions-complete](https://github.com/LeandroDuarte28/it-trust-solutions-complete)
+- **Sede:** Av. Paulista, 1106 - Bela Vista, São Paulo - SP, 01310-914
+- **Contato:** `contato@ittrust.com.br` • WhatsApp `(11) 92090-0742`
 
 ---
 
-## 2. Ambientes, Repositórios e Serviços (URLs Oficiais)
+## Principais Funcionalidades
 
-### 2.1 Repositório de Código-Fonte (GitHub)
-- **URL do Repositório:** [https://github.com/LeandroDuarte28/it-trust-solutions-complete](https://github.com/LeandroDuarte28/it-trust-solutions-complete)
-- **Visibilidade:** Pública (*Public*)
-- **Branches de Produção:**
-  - `main` (Branch principal de desenvolvimento e integração contínua)
-  - `master` (Branch sincronizada para compatibilidade com pipelines legados)
-- **CI/CD Integrado:** GitHub Actions (`.github/workflows/daily-report.yml`) para rotina de health check e relatório matinal às 08:00 BRT.
+### 1. Portal Institucional Corporativo
+- **Hero dinâmico** com efeitos de ondas animadas em SVG e contadores animados de indicadores (`Projetos Entregues`, `Satisfação`, `Anos de Experiência`).
+- **Quem Somos & Trajetória:** apresentação institucional, Missão, Visão, Valores, linha do tempo (incluindo associação com a ACSP) e vitrine de especialistas (IA, Multi-Cloud e Compliance/Segurança).
+- **Soluções:** Sistemas Web Customizados, Aplicativos Mobile, RPA & Automação e Cloud & Integrações.
+- **Contato & Localização:** formulário de contato com máscara de telefone, link direto para WhatsApp e Google Maps incorporado apontando para a **Av. Paulista, 1106**.
 
-### 2.2 Hospedagem e CDN (Vercel)
-- **Domínio Principal de Produção:** [https://www.ittrust.com.br](https://www.ittrust.com.br)
-- **URL Canônica da Vercel:** [https://it-trust-solutions-complete.vercel.app](https://it-trust-solutions-complete.vercel.app)
-- **Tipo de Projeto:** Static Web Application (HTML5 / Vanilla CSS / Vanilla JS)
-- **Regras de Cache:** `Cache-Control: public, max-age=0, must-revalidate`
-- **Estratégia de Invalidação de Cache:** Parâmetro de versão em script (`app.js?v=20261021_0835`)
+### 2. Assistente Guiado — *Avaliar Transformação* (Wizard em 4 Etapas)
+Modal interativo para qualificação de projetos B2B com barra de progresso e validação por etapa:
+1. **Dados da Empresa:** Razão Social/Nome Fantasia, CNPJ (com máscara automática), Nome do Contato e Celular (com máscara automática).
+2. **Segmento e Necessidade:** seleção do segmento de mercado e descrição do desafio (mínimo de 100 caracteres com contador dinâmico).
+3. **Detalhes do Sistema:** funcionalidades desejadas e regras de negócio.
+4. **Tipo de Solução e Confirmação:** seleção de escopo (`Sistema Web`, `Aplicativo Mobile`, `RPA/Automação`), opção de Dashboard/Relatórios, resumo automático e confirmação.
+5. **Persistência & Protocolo:** gravação direta via PostgREST na tabela `orcamentos` do **Supabase** e exibição imediata de número de protocolo único (`YYYYMM-XXXX`).
 
-### 2.3 Banco de Dados e Backend (Supabase)
-- **URL da Instância / Endpoint REST:** `https://kcyxgolqpxyxalxoxvwp.supabase.co`
-- **Dashboard Administrativo:** Acesso via GitHub vinculado a `tecnologia.duarte@gmail.com`
-- **Chave Pública Anon (JWT):**
-  ```text
-  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjeXhnb2xxcHh5eGFseG94dndwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgyOTMwMjQsImV4cCI6MjA5Mzg2OTAyNH0.aiSoFiffjrx2WOW-7D6cpPxwmW1iVW-sNLY5wxkkH1E
-  ```
-- **Tabela Principal:** `orcamentos`
-  - `id`: UUID (Primary Key, auto-gerado)
-  - `created_at`: TIMESTAMPTZ (Data/hora de envio)
-  - `empresa`: TEXT (Nome da empresa proponente)
-  - `cnpj`: TEXT (CNPJ formatado)
-  - `contato`: TEXT (Nome do responsável)
-  - `celular`: TEXT (Telefone/WhatsApp com máscara)
-  - `segmento`: TEXT (Ramo de atuação)
-  - `problema`: TEXT (Descrição detalhada do desafio de negócio)
-  - `funcionalidades`: TEXT (Funcionalidades prioritárias)
-  - `regras`: TEXT (Regras de negócio e restrições)
-  - `tipo_solucao`: TEXT (Categorias selecionadas: Web, Mobile, Cloud, IA, etc.)
-  - `protocolo`: TEXT (Código único de rastreio, formato `YYYYMM-XXXX`)
-  - `status`: VARCHAR(50) (*Pendente* / *Respondido* — via migration SQL com default `Pendente`)
+### 3. Monitoramento & Relatórios Automáticos (08:00 AM e 16:00 BRT)
+Rotina automatizada executada via **GitHub Actions** todos os dias às **08:00 AM** e **16:00** (Horário de Brasília / UTC-3), enviando um e-mail HTML responsivo (mobile-first) via **Resend** para `tecnologia.duarte@gmail.com` contendo:
+- **Saúde do Sistema:** verificação em tempo real de disponibilidade e latência do Site Institucional, Deployment Vercel, Banco de Dados Supabase, API & Auth Supabase, API de E-mail Resend e status oficial das plataformas (**Supabase**, **Vercel**, **GitHub** e **Resend**).
+- **Uso do Plano Gratuito (Supabase):** acompanhamento do consumo de Banco de Dados (`500 MB`) e Storage (`1 GB`).
+- **Indicadores do Resend (Plano Gratuito):** saúde ao vivo de todos os componentes do Resend (`Single Email`, `General API`, `SMTP`, etc.) e acompanhamento das cotas diária (`100/dia`) e mensal (`3.000/mês`).
+- **Indicadores e Fila de Propostas:** totais de propostas (`Total`, `Em Aberto`, `Respondidas`) e cards detalhados de cada orçamento pendente.
 
-### 2.4 Serviço Transacional de E-mail (Resend)
-- **Provedor:** Resend ([https://resend.com](https://resend.com))
-- **Destinatário dos Relatórios:** `tecnologia.duarte@gmail.com`
-- **Remetente Configurado:** `IT Trust Solutions <onboarding@resend.dev>`
-- **Armazenamento de Credenciais:**
-  - Localmente: `.env` (`RESEND_API_KEY=...`) — *ignorado pelo Git*
-  - Produção/GitHub Actions: GitHub Secret `RESEND_API_KEY`
-
-### 2.5 Monitoramento e Métricas de Tráfego (Google Analytics 4)
-- **ID de Medição (Measurement ID):** `G-KWF2NR89KL`
-- **Tecnologia:** Google Tag (`gtag.js` via Google Tag Manager)
-- **Posicionamento:** Injetado diretamente logo após a abertura do `<head>` no `index.html`
-- **Finalidade:** Rastreamento em tempo real de visitantes, tráfego corporativo, engajamento com as soluções e conversões do Wizard de orçamentos.
+### 4. Telemetria de Acesso
+- Integração com **Google Analytics 4 (`G-KWF2NR89KL`)** via `gtag.js` no `<head>` de `index.html`.
 
 ---
 
-## 3. Diagrama de Arquitetura do Sistema
+## Arquitetura
 
 ```mermaid
 graph TD
-    User["Visitante / Cliente Corporativo"] -->|Acessa www.ittrust.com.br| Vercel["Vercel CDN Edge"]
-    Vercel -->|Serve HTML5 / CSS3 / JS| Browser["Navegador do Usuário"]
-    Browser -->|Dispara Telemetria & Eventos| GA["Google Analytics 4 (G-KWF2NR89KL)"]
-    
-    subgraph Frontend ["Frontend Estático"]
-        Browser -->|Preenche 4 Passos| Wizard["Wizard de Propostas"]
-        Wizard -->|Gera Protocolo YYYYMM-XXXX| ProtocolGen["Gerador de Protocolo"]
-        Wizard -->|POST REST Direto com apikey| RESTClient["PostgREST Fetch Client"]
-    end
-    
-    subgraph Backend ["Backend & Persistência (Supabase)"]
-        RESTClient -->|Headers + Query Param| SupabaseREST["PostgREST API Gateway"]
-        SupabaseREST -->|INSERT Row| TableOrcamentos[("Tabela orcamentos")]
+    Visitor["Visitante / Cliente B2B"] -->|HTTPS| Vercel["Vercel CDN (www.ittrust.com.br)"]
+    Vercel -->|HTML5 / CSS3 / Vanilla JS| Browser["Navegador"]
+    Browser -->|Eventos & Tráfego| GA4["Google Analytics 4 (G-KWF2NR89KL)"]
+
+    subgraph Captação ["Fluxo de Propostas"]
+        Browser -->|Wizard 4 Etapas| Wizard["Avaliar Transformação"]
+        Wizard -->|POST REST + apikey| SupabaseAPI["Supabase PostgREST API"]
+        SupabaseAPI -->|INSERT + Protocolo| Orcamentos[("Tabela orcamentos")]
     end
 
-    subgraph Observabilidade ["Monitoramento & Alertas Diários"]
-        GHAction["GitHub Actions (08:00 BRT)"] -->|Executa send_report_now.js| Runner["Node.js Runner"]
-        Runner -->|Checa Status 200 OK| Vercel
-        Runner -->|Checa Status 200 OK| TableOrcamentos
-        Runner -->|Dispara Resumo HTML Responsivo| ResendAPI["Resend API"]
-        ResendAPI -->|Entrega E-mail com KPIs| AdminMail["tecnologia.duarte@gmail.com"]
+    subgraph Monitoramento ["Observabilidade Diária (08:00 e 16:00 BRT)"]
+        GHA["GitHub Actions (cron 11:00 e 19:00 UTC)"] -->|node send_report_now.js| Runner["Node.js 22 Runner"]
+        Runner -->|Health & Latência| Vercel
+        Runner -->|DB, Auth, Storage & RPC| SupabaseAPI
+        Runner -->|Status Oficial| Platforms["Status Pages (Supabase, Vercel, GitHub, Resend)"]
+        Runner -->|Envio HTML Responsivo| Resend["Resend API"]
+        Resend -->|Relatório Diário| Admin["tecnologia.duarte@gmail.com"]
     end
 ```
 
 ---
 
-## 4. Componentes e Design System
+## Stack Tecnológica e Serviços
 
-### 4.1 Identidade Visual & UI
-- **Tipografia:** Família `Inter` (Google Fonts), com pesos variando de 300 a 800.
-- **Paleta de Cores:**
-  - Azul Corporativo Profundo: `#0f172a` (Navy) e `#1e293b` (Slate Dark)
-  - Azul Elétrico (Destaque & CTA): `#2563eb` e `#3b82f6`
-  - Sucesso: `#10b981` (Emerald Green)
-  - Fundo Neutro: `#f8fafc` / `#ffffff`
-- **Efeito Dinâmico de Ondas (Waves):** Efeito contínuo em SVG com múltiplas camadas animadas via CSS keyframes (`@keyframes move-forever`) na base da Hero Section.
-- **Glassmorphism:** Navbar fixa translúcida com `backdrop-filter: blur(12px)` e bordas sutis.
-
-### 4.2 Retratos Oficiais da Equipe Técnica
-Substituição dos antigos avatares conceituais por retratos corporativos realistas e humanizados em `assets/`:
-
-| Profissional | Cargo / Especialidade | Arquivo |
+| Camada | Tecnologia / Serviço | Finalidade |
 | :--- | :--- | :--- |
-| **Sofia Mendonça** | Especialista em IA & Analytics | `assets/prof_ia_real.jpg` |
-| **Carlos Drummond** | Arquiteto Cloud & DevOps | `assets/prof_cloud_real.jpg` |
-| **Mariana Rios** | Líder em Cibersegurança & Governança | `assets/prof_security_real.jpg` |
-
-### 4.3 Wizard de Proposta em 4 Etapas
-Localizado no modal interativo com barra de progresso em tempo real:
-1. **Etapa 1 — Dados Corporativos:** Empresa, CNPJ (com máscara `00.000.000/0000-00`), Contato Responsável, Celular (com máscara `(00) 00000-0000`) e Segmento de Mercado.
-2. **Etapa 2 — Diagnóstico do Desafio:** Descrição textual com contador dinâmico de caracteres (mínimo de 100 caracteres exigidos para garantir qualificação do lead).
-3. **Etapa 3 — Escopo Técnico:** Seleção de tipos de soluções (Web, Mobile, Cloud, Inteligência Artificial, etc.), funcionalidades chave e regras de negócio.
-4. **Etapa 4 — Revisão e Confirmação:** Espelho resumo dos dados preenchidos, aceite dos termos e botão de submissão com proteção contra duplo envio.
-5. **Tela de Sucesso:** Exibição com destaque do número de protocolo formatado para impressão ou arquivamento pelo cliente.
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript, Font Awesome, Google Fonts (`Inter`) | Portal estático leve, responsivo e sem dependências de build |
+| **Hospedagem & CDN** | Vercel (deploy contínuo via GitHub) + `wrangler.jsonc` opcional para Cloudflare | Publicação em `www.ittrust.com.br` |
+| **Banco de Dados** | Supabase (PostgreSQL + PostgREST + Edge Functions + `pg_cron`) | Persistência da tabela `orcamentos` e RPC de métricas |
+| **E-mail Transacional** | Resend (`api.resend.com`) | Disparo dos relatórios automáticos diários |
+| **Automação / CI** | GitHub Actions (`.github/workflows/daily-report.yml`) | Agendamento diário às 08:00 AM e 16:00 BRT + disparo manual |
+| **Analytics** | Google Analytics 4 (`G-KWF2NR89KL`) | Métricas de visitantes e conversão |
 
 ---
 
-## 5. Histórico de Incidentes, Soluções e Boas Práticas
-
-### Incidente 1: Bloqueio de Deploy na Vercel (Hobby Plan)
-- **Sintoma:** *Deployment Blocked: The deployment was blocked because the commit author did not have contributing access to the project on Vercel. The Hobby Plan does not support collaboration for private repositories.*
-- **Causa Raiz:** O repositório estava configurado como privado no GitHub, e o plano gratuito da Vercel proíbe múltiplos contribuidores em repositórios privados.
-- **Solução Definitiva:** O usuário alterou a visibilidade do repositório no GitHub para **Público** (*Public*). Os deploys subsequentes foram liberados imediatamente.
-
-### Incidente 2: Revogação Automática da Chave Resend
-- **Sintoma:** E-mails falhavam com status 401 (*API Key revoked*).
-- **Causa Raiz:** O Resend possui bots sentinelas no GitHub que escaneiam commits públicos. Quando uma chave contendo `re_...` é detectada em qualquer commit, o Resend a invalida preventivamente em segundos.
-- **Solução Definitiva:**
-  1. Criação de nova chave no Resend (`re_***` mantida em sigilo).
-  2. Isolamento estrito da chave no arquivo `.env`, garantindo sua inclusão no `.gitignore`.
-  3. Atualização do script `send_report_now.js` para ler exclusivamente via `process.env.RESEND_API_KEY` ou carregamento do `.env` local.
-  4. Remoção de qualquer fallback hardcoded no workflow `.github/workflows/daily-report.yml`.
-
-### Incidente 3: Falta de Responsividade do E-mail em Telas Pequenas
-- **Sintoma:** O e-mail de monitoramento quebrava a tabela de propostas em smartphones, truncando dados.
-- **Solução Definitiva:**
-  - Redesenho completo do template `email-preview.html` para o paradigma **Mobile-First**.
-  - As propostas deixaram de ser tabelas rígidas e passaram a ser **Cards Individuais**, com badges coloridos de status (`Pendente` em amarelo/âmbar e `Respondido` em verde).
-  - KPIs de saúde dos serviços (Vercel, Supabase, Site) empilhados verticalmente em telas menores que 480px.
-
-### Incidente 4: Erro "No API key found in request" na Confirmação de Orçamento
-- **Sintoma:** `{"hint":"No 'apikey' request header or url param was found.","message":"No API key found in request"}` ao submeter proposta pelo site.
-- **Causa Raiz:**
-  1. A branch `master` no GitHub estava desatualizada em relação à `main`.
-  2. O navegador mantinha o `app.js` em cache permanente de disco.
-  3. O script da CDN `@supabase/supabase-js@2` fazia chamadas que dependiam exclusivamente de headers que podiam ser filtrados por extensões de privacidade/adblockers do usuário.
-  4. A coluna `status` não existia fisicamente na tabela `orcamentos` do Supabase, gerando falha PostgREST `PGRST204`.
-- **Solução Definitiva:**
-  1. Implementação de chamada REST nativa com autenticação dupla: `?apikey=${SUPABASE_KEY}` na URL e nos headers `apikey` e `Authorization: Bearer`.
-  2. Invalidação forçada de cache adicionando `app.js?v=20261021_0835` no `index.html`.
-  3. Remoção do campo `status` do payload frontend para sincronizar perfeitamente com as colunas ativas do PostgreSQL (o status agora assume o `DEFAULT 'Pendente'` automaticamente pelo banco).
-  4. Sincronização obrigatória de ambas as branches (`git push origin main && git push origin main:master`).
-
-### Incidente 5: Falha no Disparo Automático do Relatório Diário no GitHub Actions
-- **Sintoma:** O e-mail automático das 08:00 com o status e propostas em aberto não foi recebido.
-- **Causa Raiz:**
-  1. Caminho de gravação de arquivo fixado com sintaxe Windows (`c:/Projetos/.../email-preview.html`) em `send_report_now.js`, causando falha fatal `ENOENT` no ambiente Linux do runner do GitHub Actions (`ubuntu-latest`).
-  2. A secret `RESEND_API_KEY` não estava provisionada nas configurações de Secrets do repositório no GitHub.
-- **Solução Definitiva:**
-  1. Substituição de caminhos absolutos locais por caminhos portáveis `path.join(__dirname, 'email-preview.html')` com tratamento seguro de exceções em bloco `try/catch`.
-  2. Adição de validação explícita no início da rotina Node.js para checar a presença da `RESEND_API_KEY`.
-  3. Provisionamento da secret `RESEND_API_KEY` diretamente nos Secrets de Actions do repositório no GitHub via API criptografada com libsodium.
-  4. Atualização da action para Node.js 22 LTS.
-
----
-
-## 6. Mapeamento de Arquivos do Projeto
+## Estrutura do Projeto
 
 ```text
 ITTrustSolutions/
 ├── .github/
 │   └── workflows/
-│       └── daily-report.yml      # Automação do envio diário de status às 08:00 BRT
+│       └── daily-report.yml                 # Workflow agendado às 08:00 e 16:00 BRT
 ├── assets/
-│   ├── logo.png                  # Identidade visual da IT Trust Solutions
-│   ├── prof_ia_real.jpg          # Retrato realista da Especialista em IA
-│   ├── prof_cloud_real.jpg       # Retrato realista do Arquiteto Cloud
-│   └── prof_security_real.jpg    # Retrato realista da Líder em Segurança
+│   ├── logo.png                             # Logotipo oficial
+│   ├── prof_ia_real.jpg                     # Retrato — Time de IA Especializado
+│   ├── prof_cloud_real.jpg                  # Retrato — Profissionais Cloud
+│   └── prof_security_real.jpg               # Retrato — Compliance e Segurança
 ├── supabase/
 │   ├── functions/
 │   │   └── daily-status-report/
-│   │       └── index.ts          # Edge Function Deno para envio de relatório
+│   │       └── index.ts                     # Edge Function Deno equivalente do relatório
 │   └── migrations/
-│       └── 20261020_add_status_and_cron.sql # DDL para coluna status e pg_cron
-├── .env                          # Variáveis sensíveis locais (IGNORADO NO GIT)
-├── .gitignore                    # Regras de exclusão do Git (.env, node_modules)
-├── app.js                        # Lógica interativa do site, máscaras e envio Supabase
-├── index.html                    # Estrutura HTML5 semântica principal
-├── style.css                     # Design System, Waves SVG, responsividade e temas
-├── README.md                     # Documentação oficial do repositório no GitHub
-├── DOCUMENTATION.md              # Documentação técnica detalhada
-├── email-preview.html            # Template estático do e-mail mobile-first
-├── generate_preview.js           # Gerador de pré-visualização do e-mail
-├── send_report_now.js            # Script Node.js de teste e execução do relatório
-└── wrangler.jsonc                # Configuração para deploys opcionais no Cloudflare
+│       ├── 20261020_add_status_and_cron.sql # Coluna status em orcamentos + pg_cron
+│       └── 20261203_add_system_usage_rpc.sql# RPC get_system_usage() para uso em MB do DB/Storage
+├── .env                                     # Segredos locais (ignorado pelo Git)
+├── .gitignore                               # Arquivos excluídos do versionamento
+├── index.html                               # Estrutura principal do portal e Wizard modal
+├── style.css                                # Identidade visual, animações e responsividade
+├── app.js                                   # Máscaras, validações do Wizard e envio ao Supabase
+├── send_report_now.js                       # Coleta métricas e dispara o relatório via Resend
+├── generate_preview.js                      # Gera pré-visualização local do e-mail sem disparar
+├── email-preview.html                       # Último HTML gerado do relatório de status
+├── wrangler.jsonc                           # Configuração opcional para Cloudflare Workers Assets
+├── DOCUMENTATION.md                         # Documentação técnica estendida e histórico de incidentes
+└── README.md                                # Este documento
 ```
 
 ---
 
-## 7. Guia Rápido de Operação e Manutenção
+## Configuração e Uso Local
 
-### 7.1 Como Testar o Envio do Relatório Manualmente
-Para testar o disparo do e-mail de monitoramento direto pelo terminal local:
+### Pré-requisitos
+- **Node.js 20+** (recomendado **Node.js 22 LTS**) para os scripts de relatório e pré-visualização.
+- Um arquivo `.env` na raiz do projeto (nunca versionado no Git):
+
+```env
+RESEND_API_KEY=re_sua_chave_aqui
+# Opcional: chave Full Access do Resend para preencher barras exatas de envios diário/mensal
+# RESEND_READ_API_KEY=re_sua_chave_full_access
+```
+
+### Visualizar o site localmente
+Como o site é 100% estático, você pode abrir `index.html` diretamente no navegador ou servir localmente com:
+
+```bash
+npx serve .
+```
+
+### Gerar pré-visualização do e-mail (sem enviar)
+```bash
+node generate_preview.js
+```
+O resultado é salvo em `email-preview.html`.
+
+### Disparar o relatório de monitoramento manualmente
 ```bash
 node send_report_now.js
 ```
-O script testará a disponibilidade do Site, da Vercel e do Supabase, listará as propostas abertas e disparará o e-mail responsivo para `tecnologia.duarte@gmail.com`.
 
-### 7.2 Como Configurar a Secret no GitHub Actions
-Para que o disparo diário automatizado das 08:00 funcione pelo GitHub Actions:
-1. Acesse o repositório no GitHub: `Settings` > `Secrets and variables` > `Actions`.
-2. Clique em **New repository secret**.
-3. **Nome:** `RESEND_API_KEY`
-4. **Valor:** Cole a chave da API do Resend gerada no painel (armazenada no seu arquivo `.env` local)
-5. Salve a secret.
+---
 
-### 7.3 Como Criar Fisicamente a Coluna `status` no Supabase
-Caso deseje atualizar a estrutura relacional do Supabase para que a coluna `status` apareça formalmente no Table Editor:
-1. Acesse o painel do Supabase ([https://supabase.com/dashboard](https://supabase.com/dashboard)).
-2. Navegue até o **SQL Editor** do projeto `kcyxgolqpxyxalxoxvwp`.
-3. Execute o comando SQL:
-   ```sql
-   ALTER TABLE orcamentos ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Pendente';
-   ```
+## Configuração em Produção
 
-### 7.4 Como Realizar Deploys com Sincronização Completa
-Sempre que fizer alterações no código do site, utilize o comando duplo de push para atualizar simultaneamente as branches `main` e `master`, garantindo que a Vercel sempre compile a última versão:
+### 1. Secrets no GitHub Actions
+No repositório GitHub, acesse **Settings → Secrets and variables → Actions** e configure:
+- `RESEND_API_KEY` *(obrigatória)* — chave da API do Resend para disparo dos e-mails.
+- `RESEND_READ_API_KEY` *(opcional)* — chave com permissão de leitura (*Full Access*) caso deseje exibir os contadores exatos de envios diários/mensais nas barras do Resend.
+
+### 2. Migrations no Supabase
+Execute os scripts de `supabase/migrations/` no **SQL Editor** do projeto Supabase (`kcyxgolqpxyxalxoxvwp`):
+1. `20261020_add_status_and_cron.sql` — garante a coluna `status` (`Pendente` / `Respondido`) na tabela `orcamentos` e configura o agendamento `pg_cron`.
+2. `20261203_add_system_usage_rpc.sql` — cria a função RPC `get_system_usage()` para exibir no relatório o tamanho real em MB do banco de dados e do Storage.
+
+### 3. Deploy (GitHub + Vercel)
+Sempre sincronize as branches `main` e `master` para manter a Vercel e os pipelines alinhados:
+
 ```bash
 git add .
-git commit -m "feat/fix: descricao da melhoria"
-git push origin main && git push origin main:master
+git commit -m "feat/fix: descricao da alteracao"
+git push origin main
+git push origin main:master
 ```
+
+---
+
+## Documentação Complementar
+Para detalhes históricos de incidentes resolvidos e especificações adicionais de infraestrutura, consulte [DOCUMENTATION.md](./DOCUMENTATION.md).
