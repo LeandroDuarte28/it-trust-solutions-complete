@@ -461,6 +461,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         erpTriggers.forEach(btn => btn.addEventListener('click', openErpModal));
+
+        // Abertura automática por link direto (/sistema-gestao, #sistema-gestao ou ?form=gestao)
+        const checkErpDeepLink = () => {
+            const pathClean = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+            const hashClean = window.location.hash.toLowerCase();
+            const params = new URLSearchParams(window.location.search);
+            const formParam = (params.get('form') || '').toLowerCase();
+
+            if (
+                pathClean === '/sistema-gestao' ||
+                hashClean === '#sistema-gestao' ||
+                params.has('sistema-gestao') ||
+                formParam === 'gestao' ||
+                formParam === 'sistema-gestao'
+            ) {
+                openErpModal();
+            }
+        };
+        checkErpDeepLink();
+        window.addEventListener('hashchange', checkErpDeepLink);
+
         btnCloseErp.addEventListener('click', closeErpModal);
         erpModal.addEventListener('click', (e) => {
             if (e.target === erpModal) closeErpModal();

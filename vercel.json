@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/sistema-gestao", "destination": "/index.html" }
+  ]
+}
